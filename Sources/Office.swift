@@ -117,10 +117,7 @@ enum TabCloser {
     /// updates); falls back to ⌘W, which needs Accessibility.
     static func closeFrontTab(of app: NSRunningApplication) {
         if let id = app.bundleIdentifier, Browser.isBrowser(id) {
-            let tab = id == "com.apple.Safari" ? "current tab" : "active tab"
-            var error: NSDictionary?
-            NSAppleScript(source: "tell application id \"\(id)\" to close \(tab) of front window")?.executeAndReturnError(&error)
-            if error == nil { return }
+            if Browser.closeFrontTab(id, pid: app.processIdentifier) { return }
         }
         let src = CGEventSource(stateID: .hidSystemState)
         let down = CGEvent(keyboardEventSource: src, virtualKey: 13, keyDown: true)   // W
