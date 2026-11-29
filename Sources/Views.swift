@@ -111,6 +111,7 @@ struct PillView: View {
 
     private var subtitle: String {
         if let f = store.flash { return f }
+        if store.passActive { return "Instagram \(clock(store.passLeft))" }
         switch store.mode {
         case .idle:
             if let office = officeLine { return office }
@@ -340,6 +341,33 @@ struct PickedIcons: View {
 }
 
 // MARK: Today's goal bar with mood
+
+/// Today's one Instagram pass: earned, ready, running or spent.
+struct PassRow: View {
+    let store: Store
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: store.passActive ? "lock.open.fill" : "lock.fill")
+                .foregroundStyle(store.passActive ? .orange : .secondary)
+            if store.passActive {
+                Text("Instagram open · \(clock(store.passLeft)) left").monospacedDigit()
+            } else if !store.instagramLocked {
+                Text("Instagram is open while the clock is stopped.").foregroundStyle(.secondary)
+            } else if store.passUsed {
+                Text("Instagram pass used. Next one tomorrow.").foregroundStyle(.secondary)
+            } else if store.passReady {
+                Text("Instagram pass")
+                Spacer()
+                Button("Open for 5 min") { store.startPass() }.controlSize(.small)
+            } else {
+                Text("Instagram pass after \(long(Store.passAfter - store.today)) more focus").foregroundStyle(.secondary)
+            }
+        }
+        .font(.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
 
 struct TodayBar: View {
     let store: Store
@@ -609,6 +637,7 @@ struct DetailView: View {
             HStack(alignment: .top, spacing: 20) {
                 VStack(alignment: .leading, spacing: 16) {
                     TodayBar(store: store)
+                    PassRow(store: store)
                     FriendsSection(board: board, store: store)
                     CompareCard(store: store)
                     levelBar

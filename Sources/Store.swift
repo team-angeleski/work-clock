@@ -115,6 +115,32 @@ final class Store {
         if let onBanner { onBanner(text, tone, icon, max(seconds, 5)) } else { show(text, seconds: seconds) }
     }
 
+    // MARK: Instagram pass
+    // One a day, 5 minutes, earned with 30 minutes of focus. No second pass, no extension:
+    // enough to check the business profile, not enough to drift.
+    // Hidden test switch: `defaults write local.workclock debugPass -bool YES` makes it 20 seconds, no focus needed.
+    private static let passTest = UserDefaults.standard.bool(forKey: "debugPass")
+    static let passLength: TimeInterval = passTest ? 20 : 5 * 60
+    static let passAfter: TimeInterval = passTest ? 0 : 30 * 60
+    /// Instagram is blocked right now (the pass only matters then).
+    var instagramLocked: Bool { today < Browser.blockUntilFocus || mode == .running }
+    private(set) var passUntil = UserDefaults.standard.object(forKey: "passUntil") as? Date
+    private(set) var passDay = UserDefaults.standard.string(forKey: "passDay")
+
+    var passActive: Bool { passLeft > 0 }
+    var passLeft: TimeInterval { _ = now; return max(passUntil?.timeIntervalSinceNow ?? 0, 0) }
+    var passUsed: Bool { passDay == Board.day(now) }
+    var passReady: Bool { !passUsed && today >= Self.passAfter }
+
+    func startPass() {
+        guard passReady else { return }
+        passDay = Board.day(now)
+        passUntil = Date().addingTimeInterval(Self.passLength)
+        UserDefaults.standard.set(passDay, forKey: "passDay")
+        UserDefaults.standard.set(passUntil, forKey: "passUntil")
+        announce("Instagram is open for \(long(Self.passLength)). That's today's pass.", sound: "Glass", seconds: 6, tone: .info, icon: "lock.open.fill")
+    }
+
     // Settings
     var goalHours = 4.0 { didSet { save() } }
     var idlePause = true { didSet { save() } }
@@ -255,7 +281,9 @@ final class Store {
     private func tick() {
         // While stopped nothing on screen moves, so only refresh once a minute (for the pace face).
         let t = Date()
-        if mode != .idle || t.timeIntervalSince(now) >= 60 { now = t }
+        // (During an Instagram pass the countdown needs every second, even with the clock stopped.)
+        let passTicking = passUntil.map { t < $0.addingTimeInterval(3) } ?? false
+        if mode != .idle || passTicking || t.timeIntervalSince(now) >= 60 { now = t }
         defer { if now.timeIntervalSince(lastSave) > 30 { save() } }
         if mode == .picking { pickFront() }
         watchDistractions()

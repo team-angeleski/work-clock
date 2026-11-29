@@ -229,6 +229,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             }
         }
 
+        // With the pass test switch on, the pass starts by itself 20 seconds after launch.
+        if UserDefaults.standard.bool(forKey: "debugPass") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in self?.store.startPass() }
+        }
         // Hidden test switch: `defaults write local.workclock debugSnapshot -bool YES` writes the panel
         // to /tmp/workclock-panel.png a few seconds after launch.
         if UserDefaults.standard.bool(forKey: "debugSnapshot") {

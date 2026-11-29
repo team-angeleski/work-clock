@@ -90,6 +90,8 @@ final class Coach {
     /// Instagram and YouTube are closed on sight until 2 hours of focus today, whatever the time,
     /// and always while the clock is running. No setting: a flat block beats willpower.
     private var lastLockCheck = Date.distantPast
+    /// Instagram was on screen during the pass, so its end gets its own message.
+    private var passOpen = false
     private func lockDistractions(_ store: Store, _ now: Date) {
         let earned = store.today >= Browser.blockUntilFocus
         guard !earned || store.mode == .running,
@@ -98,7 +100,21 @@ final class Coach {
               Browser.isBrowser(id) else { return }
         lastLockCheck = now
         guard let domain = Browser.domain(of: id), Browser.isBlocked(domain) else { return }
+        let instagram = !domain.contains("youtube")
+        if instagram && store.passActive { passOpen = true; return }
         TabCloser.closeFrontTab(of: app)
+        if instagram && passOpen {
+            passOpen = false
+            store.mark(.block, "instagram.com")
+            store.announce("Instagram pass over. It's closed until tomorrow.", sound: "Basso", seconds: 6, tone: .warning, icon: "lock.fill")
+            return
+        }
+        if instagram && store.passReady {
+            store.mark(.block, "instagram.com")
+            store.announce("Instagram closed. Need the business profile? Right-click the clock for today's 5-minute pass.",
+                           sound: "Basso", seconds: 7, tone: .warning, icon: "lock.fill")
+            return
+        }
         store.mark(.block, domain.contains("youtube") ? "youtube.com" : "instagram.com")
         let site = domain.contains("youtube") ? "YouTube" : "Instagram"
         store.announce(earned ? "\(site) closed. It's open again when you stop the clock."
@@ -121,7 +137,8 @@ final class Coach {
 
     private func drifting(_ store: Store, _ now: Date) {
         // Only while a session is running and you've left your work; idle is handled by idle pause.
-        guard store.mode == .running, !store.onTask, store.offReason != "Away" else {
+        let onPass = store.passActive && store.offReason == "instagram.com"
+        guard store.mode == .running, !store.onTask, store.offReason != "Away", !onPass else {
             offStart = nil; shookThisEpisode = 0; notifiedThisEpisode = false
             return
         }
