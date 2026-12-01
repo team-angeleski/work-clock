@@ -111,6 +111,7 @@ struct PillView: View {
 
     private var subtitle: String {
         if let f = store.flash { return f }
+        if store.researchActive { return "Research \(clock(store.researchLeft))" }
         if store.passActive { return "Instagram \(clock(store.passLeft))" }
         switch store.mode {
         case .idle:
@@ -362,6 +363,28 @@ struct PassRow: View {
                 Button("Open for 5 min") { store.startPass() }.controlSize(.small)
             } else {
                 Text("Instagram pass after \(long(Store.passAfter - store.today)) more focus").foregroundStyle(.secondary)
+            }
+        }
+        .font(.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Instagram for work: 30 minutes at a time, each one with a written reason.
+struct ResearchRow: View {
+    let store: Store
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(store.researchActive ? .orange : .secondary)
+            if store.researchActive {
+                Text("Research · \(clock(store.researchLeft)) left").monospacedDigit()
+                Spacer()
+                Button("Done") { store.endResearch() }.controlSize(.small)
+            } else {
+                Text(store.researchToday > 0 ? "Instagram research · \(store.researchToday) today" : "Instagram research")
+                Spacer()
+                Button("Open 30 min…") { store.askResearch() }.controlSize(.small)
             }
         }
         .font(.callout)
@@ -638,6 +661,7 @@ struct DetailView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     TodayBar(store: store)
                     PassRow(store: store)
+                    ResearchRow(store: store)
                     FriendsSection(board: board, store: store)
                     CompareCard(store: store)
                     levelBar

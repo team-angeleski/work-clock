@@ -101,18 +101,14 @@ final class Coach {
         lastLockCheck = now
         guard let domain = Browser.domain(of: id), Browser.isBlocked(domain) else { return }
         let instagram = !domain.contains("youtube")
-        if instagram && store.passActive { passOpen = true; return }
+        if instagram && store.instagramAllowed { passOpen = true; return }
         TabCloser.closeFrontTab(of: app)
-        if instagram && passOpen {
-            passOpen = false
+        if instagram {
             store.mark(.block, "instagram.com")
-            store.announce("Instagram pass over. It's closed until tomorrow.", sound: "Basso", seconds: 6, tone: .warning, icon: "lock.fill")
-            return
-        }
-        if instagram && store.passReady {
-            store.mark(.block, "instagram.com")
-            store.announce("Instagram closed. Need the business profile? Right-click the clock for today's 5-minute pass.",
+            store.announce(passOpen ? "Time's up. Instagram is closed again."
+                                    : "Instagram closed. Need it for work? Right-click the clock: Research or today's pass.",
                            sound: "Basso", seconds: 7, tone: .warning, icon: "lock.fill")
+            passOpen = false
             return
         }
         store.mark(.block, domain.contains("youtube") ? "youtube.com" : "instagram.com")
@@ -137,7 +133,7 @@ final class Coach {
 
     private func drifting(_ store: Store, _ now: Date) {
         // Only while a session is running and you've left your work; idle is handled by idle pause.
-        let onPass = store.passActive && store.offReason == "instagram.com"
+        let onPass = store.instagramAllowed && store.offReason == "instagram.com"
         guard store.mode == .running, !store.onTask, store.offReason != "Away", !onPass else {
             offStart = nil; shookThisEpisode = 0; notifiedThisEpisode = false
             return

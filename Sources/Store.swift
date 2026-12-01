@@ -141,6 +141,54 @@ final class Store {
         announce("Instagram is open for \(long(Self.passLength)). That's today's pass.", sound: "Glass", seconds: 6, tone: .info, icon: "lock.open.fill")
     }
 
+    // MARK: Instagram research
+    // For real work on Instagram: 30 minutes at a time, as often as needed. The brake is friction,
+    // not a limit: you have to write down what you're researching, and every one is logged.
+    static let researchLength: TimeInterval = 30 * 60
+    private(set) var researchUntil = UserDefaults.standard.object(forKey: "researchUntil") as? Date
+    private(set) var researchLog = UserDefaults.standard.stringArray(forKey: "researchLog") ?? []
+
+    var researchLeft: TimeInterval { _ = now; return max(researchUntil?.timeIntervalSinceNow ?? 0, 0) }
+    var researchActive: Bool { researchLeft > 0 }
+    /// Instagram is allowed right now, by pass or research.
+    var instagramAllowed: Bool { passActive || researchActive }
+    var researchToday: Int { researchLog.filter { $0.hasPrefix(Board.day(now)) }.count }
+
+    func startResearch(_ reason: String) {
+        researchUntil = Date().addingTimeInterval(Self.researchLength)
+        researchLog.append("\(Board.day(now)) \(reason)")
+        UserDefaults.standard.set(researchUntil, forKey: "researchUntil")
+        UserDefaults.standard.set(Array(researchLog.suffix(200)), forKey: "researchLog")
+        now = Date()
+        announce("Instagram is open for 30 minutes of research.", sound: "Glass", seconds: 6, tone: .info, icon: "magnifyingglass")
+    }
+
+    func endResearch() {
+        researchUntil = nil
+        UserDefaults.standard.removeObject(forKey: "researchUntil")
+    }
+
+    /// Asks what the research is for. Nothing opens without an answer.
+    func askResearch() {
+        let alert = NSAlert()
+        alert.messageText = "Instagram research"
+        alert.informativeText = "What are you looking for? Instagram opens for 30 minutes. It's logged, and the time doesn't count as focus."
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
+        field.placeholderString = "e.g. hooks in competitor reels"
+        alert.accessoryView = field
+        alert.addButton(withTitle: "Open for 30 min")
+        alert.addButton(withTitle: "Cancel")
+        alert.window.initialFirstResponder = field
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let reason = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard reason.count >= 8 else {
+            announce("Say what you're researching first (a few words).", sound: "Basso", seconds: 5)
+            return
+        }
+        startResearch(reason)
+    }
+
     // Settings
     var goalHours = 4.0 { didSet { save() } }
     var idlePause = true { didSet { save() } }
@@ -282,7 +330,7 @@ final class Store {
         // While stopped nothing on screen moves, so only refresh once a minute (for the pace face).
         let t = Date()
         // (During an Instagram pass the countdown needs every second, even with the clock stopped.)
-        let passTicking = passUntil.map { t < $0.addingTimeInterval(3) } ?? false
+        let passTicking = [passUntil, researchUntil].contains { $0.map { t < $0.addingTimeInterval(3) } ?? false }
         if mode != .idle || passTicking || t.timeIntervalSince(now) >= 60 { now = t }
         defer { if now.timeIntervalSince(lastSave) > 30 { save() } }
         if mode == .picking { pickFront() }
