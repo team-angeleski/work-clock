@@ -44,7 +44,7 @@ Needs Windows 10 or 11 (64-bit). Already have an account on your Mac? Choose **I
 
 - **The block:** YouTube and Instagram close on sight until you've done 2 hours of focus that day, whatever the time, and always while the clock is running. Every day, no setting.
 - **Instagram pass:** one a day, 5 minutes, unlocked by 30 minutes of focus. Start it from the panel (right-click the clock); the clock counts it down and Instagram closes again when it runs out. No second pass. The time never counts as focus. (Mac only for now.)
-- **Instagram research:** for real work on Instagram. Right-click the clock, **Open 30 min…**, and write what you're looking for; Instagram opens for 30 minutes, as often as you need. Each one is logged and none of the time counts as focus. (Mac only for now.)
+- **Instagram research:** for real work on Instagram. Right-click the clock, **Open 3 hours…**, and write what you're looking for; Instagram opens for 3 hours, as often as you need. Each one is logged and none of the time counts as focus. (Mac only for now.)
 - **Office hours, as a counter:** pick a time to aim for. Starting the clock clocks you in, and the late counter stops right there ("In at 9:07 · you were 7m late"). No points lost, nobody gets emailed.
 - **Picking a browser** counts every site in it except the distraction sites.
 

@@ -142,9 +142,9 @@ final class Store {
     }
 
     // MARK: Instagram research
-    // For real work on Instagram: 30 minutes at a time, as often as needed. The brake is friction,
+    // For real work on Instagram: 3 hours at a time, as often as needed. The brake is friction,
     // not a limit: you have to write down what you're researching, and every one is logged.
-    static let researchLength: TimeInterval = 30 * 60
+    static let researchLength: TimeInterval = 3 * 3600
     private(set) var researchUntil = UserDefaults.standard.object(forKey: "researchUntil") as? Date
     private(set) var researchLog = UserDefaults.standard.stringArray(forKey: "researchLog") ?? []
 
@@ -160,7 +160,7 @@ final class Store {
         UserDefaults.standard.set(researchUntil, forKey: "researchUntil")
         UserDefaults.standard.set(Array(researchLog.suffix(200)), forKey: "researchLog")
         now = Date()
-        announce("Instagram is open for 30 minutes of research.", sound: "Glass", seconds: 6, tone: .info, icon: "magnifyingglass")
+        announce("Instagram is open for 3 hours of research.", sound: "Glass", seconds: 6, tone: .info, icon: "magnifyingglass")
     }
 
     func endResearch() {
@@ -172,11 +172,11 @@ final class Store {
     func askResearch() {
         let alert = NSAlert()
         alert.messageText = "Instagram research"
-        alert.informativeText = "What are you looking for? Instagram opens for 30 minutes. It's logged, and the time doesn't count as focus."
+        alert.informativeText = "What are you looking for? Instagram opens for 3 hours. It's logged, and the time doesn't count as focus."
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
         field.placeholderString = "e.g. hooks in competitor reels"
         alert.accessoryView = field
-        alert.addButton(withTitle: "Open for 30 min")
+        alert.addButton(withTitle: "Open for 3 hours")
         alert.addButton(withTitle: "Cancel")
         alert.window.initialFirstResponder = field
         NSApp.activate(ignoringOtherApps: true)

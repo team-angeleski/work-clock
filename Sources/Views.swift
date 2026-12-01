@@ -370,7 +370,7 @@ struct PassRow: View {
     }
 }
 
-/// Instagram for work: 30 minutes at a time, each one with a written reason.
+/// Instagram for work: 3 hours at a time, each one with a written reason.
 struct ResearchRow: View {
     let store: Store
 
@@ -384,7 +384,7 @@ struct ResearchRow: View {
             } else {
                 Text(store.researchToday > 0 ? "Instagram research · \(store.researchToday) today" : "Instagram research")
                 Spacer()
-                Button("Open 30 min…") { store.askResearch() }.controlSize(.small)
+                Button("Open 3 hours…") { store.askResearch() }.controlSize(.small)
             }
         }
         .font(.callout)
